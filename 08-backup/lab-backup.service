@@ -1,0 +1,6 @@
+[Unit]
+Description=Lab backup to external drive
+After=pve-guests.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lab-backup.sh
