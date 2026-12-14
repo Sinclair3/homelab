@@ -1,0 +1,7 @@
+<!-- Store Sysmon events as alerts (default Sysmon rules are level 0) -->
+<group name="sysmon,">
+  <rule id="100100" level="3">
+    <if_group>sysmon</if_group>
+    <description>Sysmon event $(win.system.eventID): $(win.eventdata.image)</description>
+  </rule>
+</group>
