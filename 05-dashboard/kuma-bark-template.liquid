@@ -1,0 +1,33 @@
+{%- assign downs = "Well, that is not ideal.|Shocking. Truly nobody saw this coming.|It has decided to take a nap. Without asking.|Congratulations, you now have one fewer working service.|Have you tried turning it off and on again? It has already done the off part.|Breaking news: a thing you rely on has stopped working.|It is not dead, it is just resting. Very convincingly.|Another flawless day in IT." | split: "|" -%}
+{%- assign ups = "Look who decided to show up.|Back online, acting like nothing happened.|Crisis averted. You may resume pretending you are in control.|It lives. Try not to touch anything.|Fixed. Totally on purpose, obviously." | split: "|" -%}
+{%- if heartbeatJSON -%}
+{%- assign n = heartbeatJSON['time'] | slice: -1 | plus: 0 -%}
+{%- if heartbeatJSON['status'] == 0 -%}
+{%- assign i = n | modulo: downs.size -%}
+{%- assign quip = downs[i] -%}
+{%- case monitorJSON['name'] -%}
+{%- when "Internet" -%}{%- assign quip = "The laptop has stopped sharing its internet. Generosity has limits. Check ICS." -%}
+{%- when "DNS: Unbound" -%}{%- assign quip = "Unbound forgot every phone number it ever knew. Again." -%}
+{%- when "DNS: AD" -%}{%- assign quip = "The domain has lost its phone book. Logins are about to get interesting." -%}
+{%- when "Domain controller" -%}{%- assign quip = "The domain controller has left the building. Nobody is logging in now." -%}
+{%- when "Wazuh manager" -%}{%- assign quip = "The security cameras are off. Perfect timing for a burglary." -%}
+{%- when "Proxmox" -%}{%- assign quip = "The thing that runs everything is not running. Bold move." -%}
+{%- when "OPNsense" -%}{%- assign quip = "The firewall web page is gone. Hopefully the firewall itself is just being shy." -%}
+{%- endcase -%}
+{%- capture t -%}DOWN: {{ monitorJSON['name'] }}{%- endcapture -%}
+{%- capture b -%}{{ quip }}
+Since {{ heartbeatJSON['localDateTime'] }}. Reason: {{ heartbeatJSON['msg'] }}{%- endcapture -%}
+{%- assign lvl = "timeSensitive" -%}
+{%- else -%}
+{%- assign i = n | modulo: ups.size -%}
+{%- capture t -%}UP: {{ monitorJSON['name'] }}{%- endcapture -%}
+{%- capture b -%}{{ ups[i] }}
+{{ heartbeatJSON['localDateTime'] }}. {{ heartbeatJSON['msg'] }}{%- endcapture -%}
+{%- assign lvl = "active" -%}
+{%- endif -%}
+{%- else -%}
+{%- assign t = "Home Lab test" -%}
+{%- assign b = "Testing, testing. If you can read this, the alarm works. Unlike some of your servers." -%}
+{%- assign lvl = "active" -%}
+{%- endif -%}
+title={{ t | url_encode }}&body={{ b | url_encode }}&group=HomeLab&sound=alarm&level={{ lvl }}&icon={{ "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/uptime-kuma.png" | url_encode }}
